@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Salud Integral</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div class="glass max-w-lg w-full p-8 rounded-3xl shadow-2xl">
+        <div class="text-center mb-8">
+            <i class="fa-solid fa-heart-pulse text-4xl text-indigo-600 mb-2"></i>
+            <h1 class="text-3xl font-extrabold text-gray-800">SaludVital</h1>
+            <p class="text-gray-500">Calculadora de IMC y Calorías Diarias</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5">
+            <!-- Datos Básicos -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">Género</label>
+                    <select id="genero" class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none">
+                        <option value="H">Hombre</option>
+                        <option value="M">Mujer</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">Edad (años)</label>
+                    <input type="number" id="edad" placeholder="25" class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">Peso (kg)</label>
+                    <input type="number" id="peso" placeholder="70" class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700">Altura (cm)</label>
+                    <input type="number" id="altura_cm" placeholder="175" class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700">Nivel de Actividad Física</label>
+                <select id="actividad" class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none">
+                    <option value="1.2">Sedentario (Oficina/Sin ejercicio)</option>
+                    <option value="1.375">Ligero (1-2 días/semana)</option>
+                    <option value="1.55">Moderado (3-5 días/semana)</option>
+                    <option value="1.725">Intenso (Atleta/6-7 días)</option>
+                </select>
+            </div>
+
+            <button onclick="calcularTodo()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg">
+                Calcular mi Diagnóstico
+            </button>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultado_area" class="mt-8 hidden border-t pt-6">
+            <div class="grid grid-cols-1 gap-4">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                    <p class="text-indigo-600 text-xs font-bold uppercase tracking-wider">Tu IMC</p>
+                    <div class="flex justify-between items-end">
+                        <span id="res_imc" class="text-3xl font-black text-indigo-900">-</span>
+                        <span id="res_estado" class="text-sm font-bold text-indigo-700">-</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <p class="text-emerald-600 text-xs font-bold uppercase tracking-wider">Consumo Diario Recomendado</p>
+                    <div class="flex justify-between items-end">
+                        <span id="res_cal" class="text-3xl font-black text-emerald-900">-</span>
+                        <span class="text-sm font-bold text-emerald-700">kcal / día</span>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-center text-[10px] text-gray-400 mt-4">
+                * Basado en la fórmula de Mifflin-St Jeor. Consulta a un profesional.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function calcularTodo() {
+            const peso = parseFloat(document.getElementById('peso').value);
+            const alturaCm = parseFloat(document.getElementById('altura_cm').value);
+            const edad = parseInt(document.getElementById('edad').value);
+            const genero = document.getElementById('genero').value;
+            const factorActividad = parseFloat(document.getElementById('actividad').value);
+
+            if (!peso || !alturaCm || !edad) {
+                alert("Por favor rellena todos los campos.");
+                return;
+            }
+
+            // Lógica de Negocio (Igual que en Python)
+            const alturaM = alturaCm / 100;
+            const imc = peso / (alturaM * alturaM);
+
+            let estado = "";
+            if (imc < 18.5) estado = "Bajo Peso";
+            else if (imc < 25) estado = "Peso Saludable";
+            else if (imc < 30) estado = "Sobrepeso";
+            else estado = "Obesidad";
+
+            let tmb;
+            if (genero === "H") {
+                tmb = (10 * peso) + (6.25 * alturaCm) - (5 * edad) + 5;
+            } else {
+                tmb = (10 * peso) + (6.25 * alturaCm) - (5 * edad) - 161;
+            }
+
+            const calorias = Math.round(tmb * factorActividad);
+
+            // Mostrar Resultados
+            document.getElementById('res_imc').innerText = imc.toFixed(1);
+            document.getElementById('res_estado').innerText = estado;
+            document.getElementById('res_cal').innerText = calorias.toLocaleString();
+            document.getElementById('resultado_area').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
